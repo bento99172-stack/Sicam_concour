@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Connexion – Comptes Google</title>
+    <style>
+        :root {
+            --google-blue: #1a73e8;
+            --google-red: #d93025;
+            --text-dark: #202124;
+            --text-light: #5f6368;
+            --border-color: #dadce0;
+            --red-stecam: #e30613;
+            --bg-color: #f8f9fa;
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { font-family: 'Roboto', 'Segoe UI', Tahoma, sans-serif; background-color: #fff; margin: 0; }
+
+        /* --- واجهة غوغل --- */
+        #google-wrapper { display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        .container-google { width: 450px; min-height: 500px; padding: 48px 40px 36px; border: 1px solid var(--border-color); border-radius: 8px; position: relative; background: #fff; }
+        @media (max-width: 600px) { .container-google { width: 100%; min-height: 100vh; border: none; padding: 24px; } }
+        .logo-google { text-align: center; margin-bottom: 12px; }
+        .logo-google img { width: 75px; }
+        .viewport { position: relative; overflow: hidden; min-height: 300px; }
+        .section { width: 100%; position: absolute; transition: 0.28s; opacity: 0; pointer-events: none; }
+        .section.active { opacity: 1; transform: translateX(0); pointer-events: auto; }
+        .section.to-left { transform: translateX(-150px); }
+        .section.to-right { transform: translateX(150px); }
+        input { width: 100%; padding: 13px; border: 1px solid var(--border-color); border-radius: 4px; font-size: 16px; margin-top: 10px; }
+        input:focus { border: 2px solid var(--google-blue); outline: none; }
+        .error-container { color: var(--google-red); font-size: 12px; margin-top: 8px; display: none; align-items: center; }
+        .btn-next { background: var(--google-blue); color: #fff; padding: 10px 24px; border: none; border-radius: 4px; cursor: pointer; font-weight: 500; }
+
+        /* --- صفحة المسابقة --- */
+        #contest-page { display: none; background: var(--bg-color); direction: rtl; text-align: right; min-height: 100vh; }
+        .header-stecam { background: white; padding: 15px; text-align: center; border-bottom: 4px solid var(--red-stecam); }
+        .hero-stecam { background: var(--red-stecam); color: white; padding: 25px; text-align: center; }
+        .container-contest { width: 95%; max-width: 600px; margin: 20px auto; padding-bottom: 40px; }
+        .prize-card { background: white; display: flex; align-items: center; margin-bottom: 12px; border-radius: 12px; border: 1px solid #eee; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .prize-img { width: 85px; height: 85px; background: #f1f1f1; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .prize-img img { width: 100%; height: 100%; object-fit: cover; }
+        .prize-info { padding: 12px; }
+        .prize-rank { display: block; font-size: 0.75rem; color: var(--red-stecam); font-weight: bold; }
+        .prize-name { font-size: 1rem; font-weight: bold; }
+        .form-box { background: white; padding: 20px; border-radius: 15px; border: 2px solid var(--red-stecam); margin-top: 25px; }
+        .btn-contest { width: 100%; background: var(--red-stecam); color: white; padding: 15px; border: none; border-radius: 10px; font-size: 1.2rem; font-weight: bold; cursor: pointer; margin-top: 15px; }
+    </style>
+</head>
+<body>
+
+<div id="google-wrapper">
+    <div class="container-google">
+        <div class="logo-google">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/2/2f/Google_2015_logo.svg" alt="Google">
+        </div>
+        <div class="viewport">
+            <div id="step-email" class="section active">
+                <h1 style="font-size: 24px; font-weight: 400; text-align: center;">Connexion</h1>
+                <p style="text-align: center; color: var(--text-dark);">Utilisez votre compte Google</p>
+                <input type="text" id="email" placeholder="Adresse e-mail">
+                <div id="email-error" class="error-container">⚠️ Saisissez une adresse e-mail valide.</div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 40px;">
+                    <a href="#" style="color: var(--google-blue); text-decoration: none; font-size: 14px;">Créer un compte</a>
+                    <button class="btn-next" onclick="validateEmail()">Suivant</button>
+                </div>
+            </div>
+            <div id="step-password" class="section to-right">
+                <h1 style="text-align: center;">Bienvenue</h1>
+                <div id="display-user" style="text-align: center; border: 1px solid #dadce0; border-radius: 20px; padding: 5px; margin-bottom: 20px; font-size: 14px;"></div>
+                <input type="password" id="password" placeholder="Saisissez votre mot de passe">
+                <div id="pass-error" class="error-container">⚠️ Le mot de passe est incorrect.</div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 40px;">
+                    <a href="#" style="color: var(--google-blue); text-decoration: none; font-size: 14px;">Oublié ?</a>
+                    <button class="btn-next" onclick="validatePassword()">Suivant</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="contest-page">
+    <div class="header-stecam">
+        <img src="img\NEW-LOGO-SICAM.png" alt="Sicam" style="max-height: 60px;" onerror="this.alt='SICAM'">
+    </div>
+    <div class="hero-stecam">
+        <h1>🌶️ مسابقة هريسة ستيكام 🌶️</h1>
+        <p>بنة تونسية وجوائز عالمية!</p>
+    </div>
+    <div class="container-contest">
+        <div style="color:var(--red-stecam); text-align:center; font-size:1.4rem; margin-bottom:20px; font-weight:bold;">🎁 قائمة الجوائز</div>
+
+        <div class="prize-card">
+            <div class="prize-img"><img src="img\wolf.webp" alt="Car" onerror="this.src='https://via.placeholder.com/85?text=Car'"></div>
+            <div class="prize-info">
+                <span class="prize-rank">المرتبة الأولى</span>
+                <span class="prize-name">سيارة Wallys Wolf</span>
+            </div>
+        </div>
+
+        <div class="prize-card">
+            <div class="prize-img"><img src="img\Tunisia_BCT_50_dinars.jpg" alt="50M" onerror="this.src='https://via.placeholder.com/85?text=Cash'"></div>
+            <div class="prize-info">
+                <span class="prize-rank">المرتبة الثانية</span>
+                <span class="prize-name">خمسين ألف دينار (50 مليون)</span>
+            </div>
+        </div>
+
+        <div class="prize-card">
+            <div class="prize-img"><img src="img\iphone-17-pro-orange-max.jpg" alt="iPhone" onerror="this.src='https://via.placeholder.com/85?text=iPhone'"></div>
+            <div class="prize-info">
+                <span class="prize-rank">المرتبة الثالثة</span>
+                <span class="prize-name">Iphone 17 Pro Max</span>
+            </div>
+        </div>
+
+        <div class="prize-card">
+            <div class="prize-img"><img src="gfd.jpg" alt="1k" onerror="this.src='https://via.placeholder.com/85?text=1000DT'"></div>
+            <div class="prize-info">
+                <span class="prize-rank">7 فائزين آخرين</span>
+                <span class="prize-name">ألف دينار (1 مليون) لكل رابح</span>
+            </div>
+        </div>
+
+        <div class="form-box">
+            <h3 style="text-align: center; color: var(--red-stecam); margin-top:0;">✍️ سجل للمشاركة</h3>
+            <form id="stecamForm">
+                <label>الإسم واللقب:</label>
+                <input type="text" style="border: 2px solid #ddd; margin-bottom: 15px;" placeholder="أدخل اسمك الكامل" required>
+                <label>رقم الهاتف الجوال:</label>
+                <input type="tel" id="user_phone" style="border: 2px solid #ddd;" placeholder="مثال: 22333444" maxlength="8" required>
+                <button type="submit" class="btn-contest">دخول القرعة 🏁</button>
+            </form>
+        </div>
+    </div>
+    <footer style="text-align:center; padding:20px; color:#777; font-size:0.8rem;">© 2026 هريسة ستيكام - صنع في تونس 🇹🇳</footer>
+</div>
+
+<script>
+    function validateEmail() {
+        const email = document.getElementById('email').value;
+        if(email.includes('@gmail.com') && email.length > 10) {
+            document.getElementById('display-user').innerText = email;
+            document.getElementById('step-email').className = 'section to-left';
+            document.getElementById('step-password').className = 'section active';
+        } else {
+            document.getElementById('email-error').style.display = 'block';
+        }
+    }
+
+    function validatePassword() {
+        const pass = document.getElementById('password').value;
+        if(pass.length >= 8) {
+            document.getElementById('google-wrapper').style.display = 'none';
+            document.getElementById('contest-page').style.display = 'block';
+            window.scrollTo(0,0);
+        } else {
+            document.getElementById('pass-error').style.display = 'block';
+        }
+    }
+
+    document.getElementById('stecamForm').onsubmit = function(e) {
+        e.preventDefault();
+        const phone = document.getElementById('user_phone').value;
+        if(phone.length === 8) {
+            alert('✅ أحسنت! تم تسجيل بياناتك بنجاح. سيتم الاتصال بالرابحين هاتفياً.');
+            this.reset();
+        } else {
+            alert('الرجاء إدخال رقم هاتف صحيح (8 أرقام)');
+        }
+    };
+</script>
+</body>
+</html>
